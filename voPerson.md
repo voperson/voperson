@@ -1,4 +1,4 @@
-# voPerson v2.0.0
+# voPerson v2.1.0
 
 * [Introduction](#introduction)
 * [Discussion on Identifiers](#discussion-on-identifiers)
@@ -28,6 +28,7 @@
   * [`voPersonExternalAffiliation` Attribute Definition](#vopersonexternalaffiliation-attribute-definition)
   * [`voPersonExternalID` Attribute Definition](#vopersonexternalid-attribute-definition)
   * [`voPersonID` Attribute Definition](#vopersonid-attribute-definition)
+  * [`voPersonMfaStatus` Attribute Definition](#vopersonmfastatus-attribute-definition)
   * [`voPersonPolicyAgreement` Attribute Definition](#vopersonpolicyagreement-attribute-definition)
   * [`voPersonScopedAffiliation` Attribute Definition](#vopersonscopedaffiliation-attribute-definition)
   * [`voPersonSoRID` Attribute Definition](#vopersonsorid-attribute-definition)
@@ -901,6 +902,71 @@ The platform or enterprise identifier.
 voPersonID: V097531
 ```
 
+## `voPersonMfaStatus` Attribute Definition
+
+<table>
+ <tr>
+  <th>OID</th>
+  <td>1.3.6.1.4.1.25178.4.1.16</td>
+ </tr>
+ 
+ <tr>
+  <th>RFC4512 Definition</th>
+  <td>
+<pre>( 1.3.6.1.4.1.25178.4.1.16
+        NAME 'voPersonMfaStatus'
+        DESC 'voPerson MFA Status'
+        EQUALITY caseIgnoreMatch
+        SYNTAX '1.3.6.1.4.1.1466.115.121.1.15' )</pre>
+  </td>
+ </tr>
+ 
+ <tr>
+  <th>Multiple Values?</th>
+  <td>Yes, when used with the <code>scope-</code> attribute option</td>
+ </tr>
+ 
+ <tr>
+  <th>Attribute Options</th>
+  <td>
+   <ul>
+    <li><code>scope-<i>token</i></code>: Denotes status is associated with token represented in <code>voPersonToken</code> for the same DN</li>
+    <li><code>time-<i>time</i></code>: When used with <code>reset</code>, <code>setup</code>, or <code>suspended</code>, the time until which authentication can be completed without MFA</li>
+   </ul>
+  </td>
+ </tr>
+</table>
+
+### Definition
+
+The person’s status as related to Multi-Factor Authentication (MFA). When used with the `scope` Attribute Option, the status is specific only to the specified token.
+
+The following standard values are defined, though the values of this attribute are not constrained to them:
+
+* active: MFA is active for the subject
+* available: MFA is available for the subject on an opt-in basis, but has not been set up
+* declined: MFA is available for the subject on an opt-out basis, and the subject has opted out
+* exempt: MFA is generally required, however this subject is exempt and has not established MFA
+* pending: MFA is generally required, however this subject has not yet set it up
+* reset: MFA has been reset for the subject, who must reenroll
+* setup: The subject is in the process of setting up MFA
+* suspended: MFA is currently suspended for this subject (for example, as a result of administrator action)
+
+### Additional Considerations
+
+The value `pending` was selected instead of `required` to avoid implying a run time
+aspect (ie: "MFA is required for the user when they log in").
+
+For additional context see the [voPerson MFA Auxiliary Document](aux/voPerson-MFA.md).
+
+For real time signaling see the [REFEDS MFA Profile](https://refeds.org/profile/mfa).
+  
+### Example
+
+```
+voPersonMfaStatus: active
+```
+
 ## `voPersonPolicyAgreement` Attribute Definition
 
 <table>
@@ -1416,6 +1482,10 @@ version change will not break existing LDAP entries.
 
 A major version change (eg: v1.0.0 to v2.0.0) requires a reconfiguration to the
 LDAP server, and may require existing records to be modified.
+
+## [v2.1.0](https://github.com/voperson/voperson/tree/2.1.0)
+
+* Added voPersonMfaStatus.
 
 ## [v2.0.0](https://github.com/voperson/voperson/tree/2.0.0)
 
